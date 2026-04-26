@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ Café Inventory Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1410 0%, #2d2117 50%, #1a1410 100%);
+            color: #e8dcc8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, rgba(101, 67, 33, 0.3), rgba(139, 90, 43, 0.3));
+            border-radius: 15px;
+            border: 2px solid #8b5a2b;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            color: #d4a574;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: #c9a869;
+            font-size: 1.1em;
+        }
+
+        /* Authentication Section */
+        .auth-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .login-form {
+            display: flex;
+            gap: 10px;
+            background: rgba(101, 67, 33, 0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 1px solid #8b5a2b;
+        }
+
+        .login-form input {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e8dcc8;
+            border: 1px solid #8b5a2b;
+            font-size: 1em;
+        }
+
+        .login-form input::placeholder {
+            color: #a0886e;
+        }
+
+        .login-form button, .logout-btn, .export-btn {
+            padding: 10px 20px;
+            background: #8b5a2b;
+            color: #f5f5f5;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .login-form button:hover, .logout-btn:hover, .export-btn:hover {
+            background: #d4a574;
+            color: #1a1410;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-status {
+            text-align: center;
+            padding: 10px 20px;
+            background: rgba(212, 165, 116, 0.1);
+            border-radius: 10px;
+            border: 1px solid #d4a574;
+            min-width: 250px;
+        }
+
+        .user-status p {
+            margin: 5px 0;
+            font-size: 1.1em;
+        }
+
+        .user-role {
+            color: #f5b041;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: rgba(101, 67, 33, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #8b5a2b;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-section label {
+            color: #d4a574;
+            font-weight: bold;
+        }
+
+        .control-section input, .control-section select {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e8dcc8;
+            border: 1px solid #8b5a2b;
+            font-size: 1em;
+        }
+
+        .control-section button {
+            padding: 8px 16px;
+            background: #8b5a2b;
+            color: #f5f5f5;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .control-section button:hover {
+            background: #d4a574;
+            color: #1a1410;
+            transform: translateY(-2px);
+        }
+
+        /* Alerts */
+        .alerts-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(139, 0, 0, 0.1);
+            border-radius: 10px;
+            border-left: 5px solid #dc3545;
+        }
+
+        .alerts-section h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alerts-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 10px;
+        }
+
+        .alert-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 5px;
+            border-left: 4px solid #ff6b6b;
+            color: #ff9999;
+        }
+
+        .alert-empty {
+            color: #a0886e;
+            font-style: italic;
+        }
+
+        /* Tables */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .category-section {
+            background: rgba(101, 67, 33, 0.15);
+            border-radius: 15px;
+            border: 2px solid #8b5a2b;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .category-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .category-header {
+            background: linear-gradient(135deg, #8b5a2b 0%, #a0714f 100%);
+            padding: 15px 20px;
+            color: #f5f5f5;
+            font-size: 1.4em;
+            font-weight: bold;
+            border-bottom: 2px solid #d4a574;
+        }
+
+        .category-content {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(139, 90, 43, 0.3);
+            color: #d4a574;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #8b5a2b;
+            font-size: 0.9em;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(139, 90, 43, 0.2);
+            color: #e8dcc8;
+        }
+
+        tr:hover {
+            background: rgba(212, 165, 116, 0.1);
+        }
+
+        input[type="number"] {
+            width: 70px;
+            padding: 6px;
+            border: 1px solid #8b5a2b;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e8dcc8;
+            text-align: center;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #d4a574;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Status Indicators */
+        .status-critical {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .status-low {
+            color: #ffa94d;
+            font-weight: bold;
+        }
+
+        .status-good {
+            color: #69db7c;
+        }
+
+        /* Total Row */
+        .total-row {
+            background: rgba(212, 165, 116, 0.15);
+            font-weight: bold;
+            color: #d4a574;
+        }
+
+        .total-row td {
+            border-top: 2px solid #8b5a2b;
+            border-bottom: 2px solid #8b5a2b;
+        }
+
+        /* Buttons in Table */
+        .btn-update {
+            background: #8b5a2b;
+            color: #f5f5f5;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-update:hover {
+            background: #d4a574;
+            color: #1a1410;
+        }
+
+        .btn-update:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .control-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-section {
+                flex-direction: column;
+            }
+
+            .control-section input, .control-section select, .control-section button {
+                width: 100%;
+            }
+
+            .auth-section {
+                flex-direction: column;
+            }
+
+            .login-form {
+                flex-direction: column;
+            }
+
+            input[type="number"] {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #a0886e;
+            border-top: 1px solid #8b5a2b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>☕ CAFÉ INVENTORY</h1>
+            <p>Professional Stock Management System</p>
+        </div>
+
+        <!-- Authentication Section -->
+        <div class="auth-section">
+            <div class="login-form">
+                <input type="password" id="pinInput" placeholder="Enter PIN" maxlength="4">
+                <button onclick="login()">Login</button>
+            </div>
+            <div class="user-status">
+                <p id="statusText">Please login to continue</p>
+                <p class="user-role" id="roleText"></p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="logout-btn" id="logoutBtn" style="display: none;" onclick="logout()">Logout</button>
+                <button class="export-btn" id="exportBtn" style="display: none;" onclick="exportData()">📥 Export Data</button>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel" id="controlPanel" style="display: none;">
+            <div class="control-section">
+                <label>Category:</label>
+                <select id="categorySelect" onchange="updateProductSelect()">
+                    <option value="">Select Category</option>
+                </select>
+                <label>Product:</label>
+                <select id="productSelect"></select>
+            </div>
+            <div class="control-section">
+                <label>Old Stock:</label>
+                <input type="number" id="oldStockInput" placeholder="0" min="0">
+                <label>New Stock:</label>
+                <input type="number" id="newStockInput" placeholder="0" min="0">
+                <button onclick="addProduct()">Add/Update</button>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        <div class="alerts-section" id="alertsSection" style="display: none;">
+            <h3>⚠️ STOCK ALERTS</h3>
+            <div class="alerts-list" id="alertsList">
+                <div class="alert-empty">No alerts - All stock levels are good</div>
+            </div>
+        </div>
+
+        <!-- Tables Grid -->
+        <div class="tables-grid" id="tablesContainer">
+            <div style="text-align: center; color: #a0886e; padding: 40px;">Please login to view inventory</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>☕ Café Inventory Management System v1.0 | Last Updated: <span id="lastUpdated">Never</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            ADMIN_PIN: '1234',
+            STAFF_PIN: '5678',
+            LOW_STOCK_THRESHOLD: 5,
+            ZERO_STOCK_THRESHOLD: 0,
+            STORAGE_KEY: 'cafeInventory'
+        };
+
+        const CATEGORIES = {
+            'SYRUP': ['Vanilla', 'Caramel', 'Passion', 'Mango', 'Green Apple', 'Pineapple', 'Watermelon', 'Strawberry', 'Peach', 'Hazelnut', 'Mint'],
+            'SAUCE': ['Strawberry', 'Mango', 'Chocolate', 'Caramel', 'Passion Fruit', 'Peach', 'Blueberry'],
+            'FRAPE POWDER': ['Caramel', 'Dark Chocolate', 'White Chocolate', 'Oreo', 'Cookies', 'Lotus'],
+            'CUPS HOT': ['12oz', '16oz', '20oz'],
+            'CUPS ICE': ['12oz', '16oz', '20oz'],
+            'MILK': ['Condensed Milk', 'Marachi Milk'],
+            'SOFT DRINKS': ['Sprite 750ml', 'Water 500ml', 'Soft Drink'],
+            'OTHER': ['Peans Cafe 1kg']
+        };
+
+        let currentUser = {
+            role: null,
+            loggedIn: false
+        };
+
+        let inventory = {};
+
+        // Initialize
+        function init() {
+            loadInventory();
+            populateCategorySelect();
+            updateAlerts();
+            updateLastUpdated();
+        }
+
+        // Login function
+        function login() {
+            const pin = document.getElementById('pinInput').value;
+            
+            if (pin === CONFIG.ADMIN_PIN) {
+                currentUser.role = 'Admin';
+                currentUser.loggedIn = true;
+                showLoggedIn();
+            } else if (pin === CONFIG.STAFF_PIN) {
+                currentUser.role = 'Staff';
+                currentUser.loggedIn = true;
+                showLoggedIn();
+            } else {
+                alert('❌ Invalid PIN');
+                document.getElementById('pinInput').value = '';
+            }
+        }
+
+        function showLoggedIn() {
+            document.getElementById('statusText').textContent = '✅ Logged In';
+            document.getElementById('roleText').textContent = `Role: ${currentUser.role}`;
+            document.getElementById('pinInput').style.display = 'none';
+            document.getElementById('pinInput').parentElement.querySelector('button').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'block';
+            document.getElementById('exportBtn').style.display = 'block';
+            document.getElementById('controlPanel').style.display = 'flex';
+            document.getElementById('alertsSection').style.display = 'block';
+
+            if (currentUser.role === 'Staff') {
+                document.getElementById('controlPanel').style.display = 'none';
+                document.getElementById('exportBtn').style.display = 'none';
+                document.querySelectorAll('.btn-update').forEach(btn => btn.disabled = true);
+            }
+
+            renderTables();
+        }
+
+        function logout() {
+            currentUser = { role: null, loggedIn: false };
+            document.getElementById('statusText').textContent = 'Please login to continue';
+            document.getElementById('roleText').textContent = '';
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinInput').style.display = 'block';
+            document.getElementById('pinInput').parentElement.querySelector('button').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('exportBtn').style.display = 'none';
+            document.getElementById('controlPanel').style.display = 'none';
+            document.getElementById('alertsSection').style.display = 'none';
+            document.getElementById('tablesContainer').innerHTML = '<div style="text-align: center; color: #a0886e; padding: 40px;">Please login to view inventory</div>';
+        }
+
+        // Populate category select
+        function populateCategorySelect() {
+            const select = document.getElementById('categorySelect');
+            Object.keys(CATEGORIES).forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                select.appendChild(option);
+            });
+        }
+
+        // Update product select based on category
+        function updateProductSelect() {
+            const category = document.getElementById('categorySelect').value;
+            const productSelect = document.getElementById('productSelect');
+            productSelect.innerHTML = '';
+
+            if (category) {
+                CATEGORIES[category].forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product;
+                    option.textContent = product;
+                    productSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Add or update product
+        function addProduct() {
+            if (!currentUser.loggedIn || currentUser.role !== 'Admin') {
+                alert('❌ Unauthorized');
+                return;
+            }
+
+            const category = document.getElementById('categorySelect').value;
+            const product = document.getElementById('productSelect').value;
+            const oldStock = parseInt(document.getElementById('oldStockInput').value) || 0;
+            const newStock = parseInt(document.getElementById('newStockInput').value) || 0;
+
+            if (!category || !product) {
+                alert('❌ Please select category and product');
+                return;
+            }
+
+            const key = `${category}|${product}`;
+            inventory[key] = { category, product, oldStock, newStock };
+
+            saveInventory();
+            renderTables();
+            updateAlerts();
+            clearInputs();
+            updateLastUpdated();
+        }
+
+        function clearInputs() {
+            document.getElementById('oldStockInput').value = '';
+            document.getElementById('newStockInput').value = '';
+            document.getElementById('categorySelect').value = '';
+            document.getElementById('productSelect').innerHTML = '';
+        }
+
+        // Save and load inventory
+        function saveInventory() {
+            localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(inventory));
+        }
+
+        function loadInventory() {
+            const stored = localStorage.getItem(CONFIG.STORAGE_KEY);
+            inventory = stored ? JSON.parse(stored) : {};
+        }
+
+        // Render tables
+        function renderTables() {
+            const container = document.getElementById('tablesContainer');
+            container.innerHTML = '';
+
+            Object.keys(CATEGORIES).forEach(category => {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.textContent = category;
+                section.appendChild(header);
+
+                const content = document.createElement('div');
+                content.className = 'category-content';
+
+                const table = document.createElement('table');
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                headerRow.innerHTML = '<th>Product</th><th>Old Stock</th><th>New Stock</th><th>Total</th><th>Status</th>' + 
+                    (currentUser.role === 'Admin' ? '<th>Action</th>' : '');
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                let totalOld = 0, totalNew = 0;
+
+                CATEGORIES[category].forEach(product => {
+                    const key = `${category}|${product}`;
+                    const item = inventory[key] || { category, product, oldStock: 0, newStock: 0 };
+
+                    totalOld += item.oldStock;
+                    totalNew += item.newStock;
+
+                    const row = document.createElement('tr');
+                    const total = item.oldStock + item.newStock;
+                    const status = getStatusClass(total);
+
+                    let rowHTML = `<td>${product}</td><td>${item.oldStock}</td><td>${item.newStock}</td><td>${total}</td><td class="${status}">`;
+                    
+                    if (total === 0) {
+                        rowHTML += '🔴 ZERO';
+                    } else if (total <= CONFIG.LOW_STOCK_THRESHOLD) {
+                        rowHTML += '🟠 LOW';
+                    } else {
+                        rowHTML += '🟢 GOOD';
+                    }
+                    rowHTML += '</td>';
+
+                    if (currentUser.role === 'Admin') {
+                        rowHTML += `<td><button class="btn-update" onclick="deleteProduct('${key}')">Delete</button></td>`;
+                    }
+
+                    row.innerHTML = rowHTML;
+                    tbody.appendChild(row);
+                });
+
+                // Total row
+                const totalRow = document.createElement('tr');
+                totalRow.className = 'total-row';
+                totalRow.innerHTML = `<td><strong>TOTAL</strong></td><td>${totalOld}</td><td>${totalNew}</td><td>${totalOld + totalNew}</td><td colspan="` + 
+                    (currentUser.role === 'Admin' ? '2' : '1') + `"></td>`;
+                tbody.appendChild(totalRow);
+
+                table.appendChild(tbody);
+                content.appendChild(table);
+                section.appendChild(content);
+                container.appendChild(section);
+            });
+        }
+
+        function deleteProduct(key) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                delete inventory[key];
+                saveInventory();
+                renderTables();
+                updateAlerts();
+                updateLastUpdated();
+            }
+        }
+
+        function getStatusClass(total) {
+            if (total === 0) return 'status-critical';
+            if (total <= CONFIG.LOW_STOCK_THRESHOLD) return 'status-low';
+            return 'status-good';
+        }
+
+        // Update alerts
+        function updateAlerts() {
+            const alertsList = document.getElementById('alertsList');
+            const alerts = [];
+
+            Object.values(inventory).forEach(item => {
+                const total = item.oldStock + item.newStock;
+                if (total === 0) {
+                    alerts.push({
+                        product: item.product,
+                        message: `${item.product} is OUT OF STOCK`,
+                        severity: 'critical'
+                    });
+                } else if (total <= CONFIG.LOW_STOCK_THRESHOLD) {
+                    alerts.push({
+                        product: item.product,
+                        message: `${item.product} has LOW stock (${total} units)`,
+                        severity: 'low'
+                    });
+                }
+            });
+
+            if (alerts.length === 0) {
+                alertsList.innerHTML = '<div class="alert-empty">✅ No alerts - All stock levels are good</div>';
+            } else {
+                alertsList.innerHTML = alerts.map(alert => 
+                    `<div class="alert-item">${alert.severity === 'critical' ? '🔴' : '🟠'} ${alert.message}</div>`
+                ).join('');
+            }
+        }
+
+        // Export data
+        function exportData() {
+            const data = {
+                exportDate: new Date().toLocaleString(),
+                exportedBy: currentUser.role,
+                inventory: inventory
+            };
+
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `cafe_inventory_${new Date().getTime()}.json`;
+            link.click();
+        }
+
+        // Update last updated timestamp
+        function updateLastUpdated() {
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        }
+
+        // Keyboard shortcut for login
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && document.getElementById('pinInput').style.display !== 'none') {
+                login();
+            }
+        });
+
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>
